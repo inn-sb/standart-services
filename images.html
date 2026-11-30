@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Комплекты иллюстраций — ООО «Стандарт»</title>
+<meta name="description" content="Пять комплектов иллюстраций для лендинга ООО «Стандарт»: ЛЭП, надземные переходы, трансформаторные подстанции.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/doc.css">
+<style>
+  .sets{display:flex;flex-direction:column;gap:clamp(40px,6vw,84px);margin-top:var(--s-9)}
+  .set__head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:18px}
+  .set__head h2{margin:0;font-size:clamp(21px,2.4vw,28px);letter-spacing:-.02em}
+  .set__head p{margin:0;color:var(--muted);max-width:56ch;font-size:15px;line-height:1.5}
+  .set__num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;font-weight:650;letter-spacing:.06em}
+  .set__apply{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .set__apply a{display:inline-flex;align-items:center;padding:6px 11px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:12.5px;transition:background .2s,border-color .2s}
+  .set__apply a:hover{background:rgba(10,20,30,.05);border-color:rgba(10,20,30,.35)}
+  .shot{margin:0;border-radius:18px;overflow:hidden;background:#0A121A;box-shadow:0 24px 60px -34px rgba(9,20,30,.6)}
+  .shot img{display:block;width:100%;height:auto}
+  .shot--hero img{aspect-ratio:2/1}
+  .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .cases .shot img{aspect-ratio:3/2;object-fit:cover}
+  .shot figcaption{display:flex;align-items:baseline;gap:8px;padding:11px 14px 12px;font-size:12.5px;color:var(--muted);background:var(--paper)}
+  .shot figcaption b{color:var(--ink);font-weight:650}
+  .shot figcaption span{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.75}
+  .howto{margin-top:var(--s-9)}
+  .howto code{background:rgba(10,20,30,.06);padding:2px 6px;border-radius:5px;font-size:.92em}
+  @media (max-width:860px){
+    .cases{grid-template-columns:1fr}
+    .set__apply{margin-left:0;width:100%}
+    .shot{border-radius:14px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="docnav">
+  <div class="wrap docnav__in">
+    <a class="docnav__brand" href="index.html">
+      <img src="assets/img/favicon.svg" alt="">
+      Прототипы <span>· ООО «Стандарт»</span>
+    </a>
+    <div class="docnav__links">
+      <a href="index.html">Обзор</a>
+      <a href="images.html" aria-current="page">Картинки</a>
+      <a href="v1-fluid.html">Fluid</a>
+      <a href="v2-material.html">Material</a>
+      <a href="v3-focus.html">Focus</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="wrap doc-hero">
+    <p class="kicker">Иллюстрации · пять комплектов</p>
+    <h1>Пять комплектов иллюстраций</h1>
+    <p class="lede">Сюжеты во всех комплектах одинаковые — линия электропередачи, автовышка у надземного перехода, трансформаторная подстанция. Меняется только трактовка, поэтому наборы можно сравнивать один к одному. Нефтехимический завод из исходных картинок убран: компания обслуживает ЛЭП, переходы и подстанции.</p>
+  </header>
+
+  <section class="wrap">
+    <div class="sets">
+
+      <article class="set" id="dusk">
+        <div class="set__head">
+          <span class="set__num">01</span>
+          <h2>Сумерки</h2>
+          <p>Тёплый закат, дымка и зерно кадра. Ближе всего к интонации исходного прототипа, но с правильными объектами.</p>
+          <div class="set__apply">Посмотреть в прототипе:
+            <a href="v1-fluid.html?set=dusk">Fluid</a>
+            <a href="v2-material.html?set=dusk">Material</a>
+            <a href="v3-focus.html?set=dusk">Focus</a>
+          </div>
+        </div>
+        <figure class="shot shot--hero">
+          <img src="assets/img/sets/dusk/hero-industrial.svg" width="2400" height="1200" alt="ЛЭП, надземный переход и подстанция в сумерках">
+        </figure>
+        <div class="cases">
+          <figure class="shot">
+            <img src="assets/img/sets/dusk/case-lpp.svg" width="1200" height="800" alt="Работы на ЛЭП с автовышки" loading="lazy">
+            <figcaption><b>ЛЭП и вышки</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/dusk/case-estakada.svg" width="1200" height="800" alt="Надземный пешеходный переход над дорогой" loading="lazy">
+            <figcaption><b>Надземные переходы</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/dusk/case-transformer.svg" width="1200" height="800" alt="Трансформаторная подстанция" loading="lazy">
+            <figcaption><b>Трансформаторы</b><span>1200×800</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="set" id="cold">
+        <div class="set__head">
+          <span class="set__num">02</span>
+          <h2>Синий час</h2>
+          <p>Холодная ночь, натриевые лампы и никакого зерна — картинка строже и техничнее заката.</p>
+          <div class="set__apply">Посмотреть в прототипе:
+            <a href="v1-fluid.html?set=cold">Fluid</a>
+            <a href="v2-material.html?set=cold">Material</a>
+            <a href="v3-focus.html?set=cold">Focus</a>
+          </div>
+        </div>
+        <figure class="shot shot--hero">
+          <img src="assets/img/sets/cold/hero-industrial.svg" width="2400" height="1200" alt="ЛЭП, надземный переход и подстанция синим вечером">
+        </figure>
+        <div class="cases">
+          <figure class="shot">
+            <img src="assets/img/sets/cold/case-lpp.svg" width="1200" height="800" alt="Работы на ЛЭП с автовышки" loading="lazy">
+            <figcaption><b>ЛЭП и вышки</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/cold/case-estakada.svg" width="1200" height="800" alt="Надземный пешеходный переход над дорогой" loading="lazy">
+            <figcaption><b>Надземные переходы</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/cold/case-transformer.svg" width="1200" height="800" alt="Трансформаторная подстанция" loading="lazy">
+            <figcaption><b>Трансформаторы</b><span>1200×800</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="set" id="overcast">
+        <div class="set__head">
+          <span class="set__num">03</span>
+          <h2>Пасмурный день</h2>
+          <p>Серый рассеянный свет без акцентов. Документальная подача: объект важнее настроения.</p>
+          <div class="set__apply">Посмотреть в прототипе:
+            <a href="v1-fluid.html?set=overcast">Fluid</a>
+            <a href="v2-material.html?set=overcast">Material</a>
+            <a href="v3-focus.html?set=overcast">Focus</a>
+          </div>
+        </div>
+        <figure class="shot shot--hero">
+          <img src="assets/img/sets/overcast/hero-industrial.svg" width="2400" height="1200" alt="ЛЭП, надземный переход и подстанция в пасмурный день">
+        </figure>
+        <div class="cases">
+          <figure class="shot">
+            <img src="assets/img/sets/overcast/case-lpp.svg" width="1200" height="800" alt="Работы на ЛЭП с автовышки" loading="lazy">
+            <figcaption><b>ЛЭП и вышки</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/overcast/case-estakada.svg" width="1200" height="800" alt="Надземный пешеходный переход над дорогой" loading="lazy">
+            <figcaption><b>Надземные переходы</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/overcast/case-transformer.svg" width="1200" height="800" alt="Трансформаторная подстанция" loading="lazy">
+            <figcaption><b>Трансформаторы</b><span>1200×800</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="set" id="blueprint">
+        <div class="set__head">
+          <span class="set__num">04</span>
+          <h2>Чертёж</h2>
+          <p>Тонкая линия, сетка и выноски. Прямая отсылка к проектной документации — самый «инженерный» комплект.</p>
+          <div class="set__apply">Посмотреть в прототипе:
+            <a href="v1-fluid.html?set=blueprint">Fluid</a>
+            <a href="v2-material.html?set=blueprint">Material</a>
+            <a href="v3-focus.html?set=blueprint">Focus</a>
+          </div>
+        </div>
+        <figure class="shot shot--hero">
+          <img src="assets/img/sets/blueprint/hero-industrial.svg" width="2400" height="1200" alt="ЛЭП, надземный переход и подстанция в виде чертежа">
+        </figure>
+        <div class="cases">
+          <figure class="shot">
+            <img src="assets/img/sets/blueprint/case-lpp.svg" width="1200" height="800" alt="Работы на ЛЭП с автовышки" loading="lazy">
+            <figcaption><b>ЛЭП и вышки</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/blueprint/case-estakada.svg" width="1200" height="800" alt="Надземный пешеходный переход над дорогой" loading="lazy">
+            <figcaption><b>Надземные переходы</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/blueprint/case-transformer.svg" width="1200" height="800" alt="Трансформаторная подстанция" loading="lazy">
+            <figcaption><b>Трансформаторы</b><span>1200×800</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="set" id="poster">
+        <div class="set__head">
+          <span class="set__num">05</span>
+          <h2>Плакат</h2>
+          <p>Плоские заливки, крупные пятна, один акцент. Самый графичный комплект и самый лёгкий по весу.</p>
+          <div class="set__apply">Посмотреть в прототипе:
+            <a href="v1-fluid.html?set=poster">Fluid</a>
+            <a href="v2-material.html?set=poster">Material</a>
+            <a href="v3-focus.html?set=poster">Focus</a>
+          </div>
+        </div>
+        <figure class="shot shot--hero">
+          <img src="assets/img/sets/poster/hero-industrial.svg" width="2400" height="1200" alt="ЛЭП, надземный переход и подстанция в плакатной графике">
+        </figure>
+        <div class="cases">
+          <figure class="shot">
+            <img src="assets/img/sets/poster/case-lpp.svg" width="1200" height="800" alt="Работы на ЛЭП с автовышки" loading="lazy">
+            <figcaption><b>ЛЭП и вышки</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/poster/case-estakada.svg" width="1200" height="800" alt="Надземный пешеходный переход над дорогой" loading="lazy">
+            <figcaption><b>Надземные переходы</b><span>1200×800</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/sets/poster/case-transformer.svg" width="1200" height="800" alt="Трансформаторная подстанция" loading="lazy">
+            <figcaption><b>Трансформаторы</b><span>1200×800</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="wrap block howto">
+    <div class="block__head">
+      <p class="kicker">Как примерить</p>
+      <h2>Комплект включается одним параметром</h2>
+      <p>Любой прототип принимает <code>?set=</code> с именем набора — картинки подменяются на лету, вёрстка не меняется.</p>
+    </div>
+    <div class="callout">
+      <b>Например.</b>
+      <a href="v1-fluid.html?set=poster">Fluid с плакатом</a>,
+      <a href="v2-material.html?set=cold">Material с синим часом</a>,
+      <a href="v3-focus.html?set=overcast">Focus с пасмурным днём</a>.
+      Без параметра каждый прототип показывает набор «Сумерки».
+    </div>
+  </section>
+</main>
+
+<footer class="wrap docfoot">
+  <span>Иллюстрации — SVG, сгенерированы локально. Ни одного внешнего запроса.</span>
+  <span>ООО «Стандарт» · 2026</span>
+</footer>
+
+</body>
+</html>

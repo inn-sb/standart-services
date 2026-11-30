@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="ru" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вариант 1 · Fluid — ООО «Стандарт»</title>
+<meta name="description" content="Прототип: та же индустриальная эстетика, но слой взаимодействия пересобран по модели движения Apple — пружины, прямое управление, преемственность скорости.">
+<meta name="theme-color" content="#05090F">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/img/hero-industrial.svg" fetchpriority="high">
+<style>
+/* ============================================================
+   ТОКЕНЫ
+   ============================================================ */
+:root{
+  --ink:#05090F; --ink-2:#0A121B; --steel:#141F2A;
+  --paper:#F4F6F9; --white:#fff;
+  --text:#0C141C; --muted:#586875; --muted-2:#6B7C8A;
+  --line:#E1E7ED; --line-2:#C9D4DE;
+  --orange:#FF6A1A; --orange-ink:#B8400B; --orange-light:#FFB37F; --orange-soft:#FFF2E9;
+  --blue:#2E7DFF; --danger:#C22A1C;
+
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,SFMono-Regular,monospace;
+
+  --container:1240px;
+  --gutter:clamp(20px,4vw,44px);
+  --subnav-h:40px;
+  --header-h:76px;
+  --r:18px; --r-sm:12px;
+
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --shadow-lift:0 30px 70px -24px rgba(8,20,32,.28), 0 10px 24px -16px rgba(8,20,32,.18);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--subnav-h) + var(--header-h) + 24px)}
+body{
+  margin:0;background:var(--white);color:var(--text);
+  font-family:var(--font);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,p,figure{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+input,textarea{font:inherit}
+[hidden]{display:none !important}
+::selection{background:rgba(255,106,26,.24)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+.section{padding-block:clamp(64px,8.5vw,128px)}
+
+/* ============================================================
+   ТИПОГРАФИКА — иерархия строится размером + весом + интерлиньяжем
+   ============================================================ */
+.display{
+  font-size:clamp(32px,4.55vw,64px);
+  line-height:1.05;letter-spacing:-.030em;font-weight:600;
+  text-wrap:pretty;
+}
+.h2{
+  font-size:clamp(27px,3.1vw,43px);
+  line-height:1.09;letter-spacing:-.022em;font-weight:600;
+  text-wrap:balance;
+}
+.h3{font-size:18px;line-height:1.3;letter-spacing:-.012em;font-weight:600}
+.lead{font-size:clamp(16px,1.35vw,18px);line-height:1.55;color:var(--muted);letter-spacing:-.004em}
+.small{font-size:13px;line-height:1.5}
+
+.eyebrow{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;line-height:1;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.6}
+.eyebrow--light{color:#8FA6B8}
+
+/* ============================================================
+   КНОПКИ — отклик на нажатие, а не на отпускание
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;padding:0 24px;
+  border:1px solid transparent;border-radius:var(--r-sm);
+  font-size:15px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;
+  transform:translate3d(0,0,0);
+  transition:transform .16s var(--ease-out),background-color .2s,border-color .2s,color .2s,box-shadow .25s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.972);transition-duration:.09s}
+.btn__icon{flex:0 0 auto;transition:transform .3s var(--ease-out)}
+
+.btn--primary{background:var(--orange);color:#180801;box-shadow:0 10px 24px -12px rgba(255,106,26,.75)}
+.btn--ghost-light{border-color:rgba(255,255,255,.26);color:#F1F5F8;background:rgba(255,255,255,.045);backdrop-filter:blur(10px) saturate(140%)}
+.btn--ghost{border-color:var(--line-2);color:var(--text);background:var(--white)}
+.btn--sm{min-height:44px;padding:0 18px;font-size:14px}
+.btn--block{width:100%}
+@media (hover:hover){
+  .btn--primary:hover{background:#FF7E36}
+  .btn--ghost-light:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.1)}
+  .btn--ghost:hover{border-color:#9FB0BE;background:var(--paper)}
+  .btn:hover .btn__icon{transform:translateX(3px)}
+}
+
+/* ============================================================
+   ШАПКА — материал, который включается только при скролле
+   ============================================================ */
+.header{
+  position:fixed;inset:var(--subnav-h) 0 auto;z-index:60;
+  transition:background-color .4s,backdrop-filter .4s,border-color .4s;
+  border-bottom:1px solid transparent;
+}
+.header.is-stuck{
+  background:rgba(6,11,18,.72);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(180%);
+  border-bottom-color:rgba(255,255,255,.075);
+}
+/* мягкая кромка вместо жёсткого разделителя */
+.header::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,9,15,.32),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.header.is-stuck::after{opacity:1}
+.header__inner{display:flex;align-items:center;gap:28px;height:var(--header-h)}
+
+.logo{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.logo__mark{width:38px;height:38px;border-radius:11px;flex:0 0 auto}
+.logo__text{display:flex;flex-direction:column;gap:4px}
+.logo__name{color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;line-height:1}
+.logo__tag{color:#8DA3B4;font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;line-height:1}
+
+.nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav__link{
+  position:relative;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:9px;
+  color:rgba(226,234,241,.74);font-size:14.5px;
+  transition:color .2s,background-color .2s;
+}
+.nav__link::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;
+  background:var(--orange);transform:scaleX(0);transform-origin:center;
+  transition:transform .35s var(--ease-out);
+}
+.nav__link[aria-current="true"]{color:#fff}
+.nav__link[aria-current="true"]::after{transform:scaleX(1)}
+.nav__cta{margin-left:10px}
+
+.burger{
+  display:none;position:relative;width:44px;height:44px;margin-left:auto;
+  border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.05);
+}
+.burger span{
+  position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:#fff;
+  transition:transform .38s var(--ease-out),opacity .2s;
+}
+.burger span:nth-child(1){transform:translateY(-4px)}
+.burger span:nth-child(2){transform:translateY(4px)}
+.burger[aria-expanded="true"] span:nth-child(1){transform:rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){transform:rotate(-45deg)}
+
+/* ============================================================
+   HERO — изображение «дышит», текст уходит с той же скоростью
+   ============================================================ */
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:min(880px,100svh);
+  padding-top:calc(var(--header-h) + 40px);
+  background:var(--ink);color:#fff;
+}
+.hero__img{
+  position:absolute;inset:-4% 0;z-index:-2;width:100%;height:108%;
+  object-fit:cover;object-position:64% 52%;
+  transform:translate3d(0,calc(var(--p,0) * 46px),0) scale(calc(1 + var(--p,0) * .055));
+  will-change:transform;
+}
+.hero__scrim{
+  position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(92deg,rgba(4,8,13,.96) 0%,rgba(4,8,13,.9) 26%,rgba(4,8,13,.52) 54%,rgba(4,8,13,.2) 78%,rgba(4,8,13,.5) 100%),
+    linear-gradient(180deg,rgba(4,8,13,.6) 0%,rgba(4,8,13,0) 24%,rgba(4,8,13,0) 58%,rgba(5,9,15,.94) 100%);
+}
+.hero__body{
+  position:relative;z-index:1;
+  transform:translate3d(0,calc(var(--p,0) * -26px),0);
+  opacity:calc(1 - var(--p,0) * .92);
+  will-change:transform,opacity;
+}
+.hero__eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#C4D2DE;
+}
+.hero__dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(255,106,26,.2)}
+.show-sm{display:none}
+.hero__title{margin-top:24px;max-width:15.5em;color:#fff}
+.hero__title em{font-style:normal;color:var(--orange-light)}
+.hero__lead{max-width:52ch;margin-top:22px;font-size:clamp(16px,1.4vw,18.5px);line-height:1.55;color:rgba(225,233,240,.8)}
+.hero__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.hero__facts{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,34px);
+  margin-top:clamp(44px,6.5vw,86px);padding-block:26px 32px;
+  border-top:1px solid rgba(255,255,255,.15);
+}
+.hero__fact{display:flex;flex-direction:column;gap:5px}
+.hero__fact b{font-size:15.5px;font-weight:600;color:#fff;letter-spacing:-.004em}
+.hero__fact span{font-size:13px;line-height:1.4;color:#9DB0C0}
+
+/* ============================================================
+   УСЛУГИ
+   ============================================================ */
+.section--paper{background:var(--paper);border-block:1px solid var(--line)}
+.section__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:clamp(24px,4vw,72px);align-items:end;margin-bottom:clamp(34px,4.6vw,58px)}
+.section__head .h2{margin-top:16px;max-width:20ch}
+.section__lead{padding-bottom:3px}
+
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{
+  position:relative;isolation:isolate;
+  display:flex;flex-direction:column;
+  padding:24px 22px 20px;
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r);
+  transition:box-shadow .4s var(--ease-out),border-color .3s,transform .3s var(--ease-out);
+}
+/* пятно света следует за курсором 1:1 — на каждом кадре, без анимации */
+.card::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,-20%),rgba(255,106,26,.1),transparent 62%);
+  opacity:0;transition:opacity .3s;
+}
+@media (hover:hover){
+  .card:hover::before{opacity:1}
+  .card:hover{border-color:var(--line-2);box-shadow:var(--shadow-lift);transform:translate3d(0,-4px,0)}
+}
+.card__icon{
+  display:grid;place-items:center;width:44px;height:44px;margin-bottom:20px;
+  border-radius:13px;background:var(--orange-soft);color:var(--orange-ink);
+}
+.card__icon svg{width:23px;height:23px}
+.card__title{font-size:17.5px;line-height:1.3;letter-spacing:-.012em;font-weight:600;margin-bottom:8px;text-wrap:balance}
+.card__text{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.card__list{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.42;color:#41505D}
+.card__list li{position:relative;padding-left:15px}
+.card__list li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:1px;background:var(--orange);opacity:.9}
+.card__foot{display:flex;align-items:center;margin-top:auto;padding-top:16px}
+.card__link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--orange-ink);transition:gap .3s var(--ease-out)}
+.card__link:hover{gap:9px}
+.services-note{margin-top:20px;font-size:12.5px;color:var(--muted-2)}
+.services-note b{color:var(--text);font-weight:600}
+
+/* ============================================================
+   ПОЧЕМУ МЫ — тёмная плита
+   ============================================================ */
+.why{position:relative;overflow:hidden;background:var(--ink-2);color:#E7EDF2}
+.why__grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:76px 76px;
+  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.3) 72%,transparent);
+  mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.3) 72%,transparent);
+}
+.why__glow{position:absolute;top:-280px;right:-200px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,26,.12),transparent 64%);pointer-events:none}
+.why__layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(36px,6vw,96px);align-items:start}
+.why__intro{position:sticky;top:calc(var(--subnav-h) + var(--header-h) + 48px)}
+.why .h2{color:#F3F6F9;margin-top:16px;max-width:13ch}
+.why__note{max-width:340px;margin-top:24px;padding-left:16px;border-left:2px solid rgba(255,106,26,.6);font-size:14px;line-height:1.6;color:#8FA6B8}
+.why__list{border-top:1px solid rgba(255,255,255,.1)}
+.why__item{
+  display:grid;grid-template-columns:42px minmax(0,1fr);gap:18px;
+  padding:24px 0;border-bottom:1px solid rgba(255,255,255,.1);
+  transition:opacity .5s var(--ease-out);
+  opacity:.42;
+}
+.why__item.is-on{opacity:1}
+.why__num{
+  padding-top:3px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  color:#7E93A5;transition:color .4s;
+}
+.why__item.is-on .why__num{color:var(--orange-light)}
+.why__item h3{font-size:17px;line-height:1.34;font-weight:600;letter-spacing:-.008em;transition:color .4s;color:#C3D0DA}
+.why__item.is-on h3{color:#F3F6F9}
+.why__item p{margin-top:6px;font-size:13.5px;line-height:1.58;color:#8FA6B8}
+
+/* ============================================================
+   ЭТАПЫ — линия заполняется вместе со скроллом
+   ============================================================ */
+.steps{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.steps__rail,.steps__base{position:absolute;top:20px;left:20px;right:20px;height:1px}
+.steps__base{background:var(--line)}
+.steps__rail{background:linear-gradient(90deg,var(--orange),#FF9A5A);transform:scaleX(var(--p,0));transform-origin:0 50%;will-change:transform}
+.steps__item{position:relative}
+.steps__dot{
+  position:relative;z-index:1;display:grid;place-items:center;
+  width:41px;height:41px;border:1px solid var(--line-2);border-radius:50%;
+  background:var(--white);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted-2);
+  transition:background-color .45s var(--ease-out),color .45s,border-color .45s,transform .45s var(--ease-out);
+}
+.steps__item.is-on .steps__dot{background:var(--ink);border-color:var(--ink);color:var(--orange-light);transform:scale(1.06)}
+.steps__title{margin-top:16px;font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:#6E7F8D;transition:color .45s}
+.steps__item.is-on .steps__title{color:var(--text)}
+.steps__text{margin-top:7px;font-size:13.5px;line-height:1.52;color:var(--muted);max-width:23ch}
+
+/* ============================================================
+   ОБЪЕКТЫ — галерея с инерцией и магнитной остановкой
+   ============================================================ */
+.cases-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:clamp(28px,3.4vw,42px)}
+.cases-head .h2{margin-top:16px}
+.cases-hint{font-size:12.5px;color:var(--muted-2);display:flex;align-items:center;gap:8px}
+.cases-nav{display:flex;gap:8px;margin-top:18px}
+.gbtn{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line-2);background:var(--white);color:var(--text);
+  transition:transform .16s var(--ease-out),background-color .2s,border-color .2s,opacity .3s;
+}
+.gbtn:active{transform:scale(.93)}
+.gbtn:disabled{opacity:.32;cursor:default}
+@media (hover:hover){.gbtn:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:#fff}}
+
+.gallery{
+  position:relative;overflow:hidden;
+  padding-block:6px;
+  cursor:grab;
+  touch-action:pan-y;
+  -webkit-user-select:none;user-select:none;
+  --gutter-px:0px;
+}
+.gallery.is-dragging{cursor:grabbing}
+.gallery::before,.gallery::after{
+  content:"";position:absolute;top:0;bottom:0;width:clamp(20px,4vw,44px);z-index:2;pointer-events:none;
+}
+.gallery::before{left:0;background:linear-gradient(90deg,var(--paper),transparent)}
+.gallery::after{right:0;background:linear-gradient(270deg,var(--paper),transparent)}
+.gallery__track{
+  display:flex;gap:20px;padding-inline:var(--gutter);
+  width:max-content;will-change:transform;
+}
+.gallery__track img{pointer-events:none;-webkit-user-drag:none}
+.gcase{
+  width:min(1080px,calc(100vw - var(--gutter) * 2));
+  flex:0 0 auto;
+  overflow:hidden;background:var(--white);border:1px solid var(--line);border-radius:20px;
+  display:grid;grid-template-columns:1.12fr .88fr;
+  min-height:372px;
+  transition:box-shadow .4s var(--ease-out);
+}
+.gcase:focus-visible{outline-offset:4px}
+@media (hover:hover){.gcase:hover{box-shadow:var(--shadow-lift)}}
+.gcase__media{overflow:hidden;background:var(--ink);height:100%}
+.gcase__media img{width:100%;height:100%;object-fit:cover;transform:scale(1.001);transition:transform .8s var(--ease-out)}
+@media (hover:hover){.gcase:hover .gcase__media img{transform:scale(1.045)}}
+.gcase__body{padding:30px 32px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.gcase__tag{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--orange-ink)}
+.gcase__title{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.016em}
+.gcase__text{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.gcase__meta{margin-top:8px;font-size:11.5px;color:#5D707E}
+.gcase__meta span+span::before{content:"·";margin:0 8px;color:#A8B7C3}
+
+.gallery__dots{display:flex;gap:7px;justify-content:center;margin-top:26px}
+.gallery__dots button{
+  width:7px;height:7px;padding:0;border-radius:50%;background:#CAD4DD;
+  transition:background-color .3s,width .4s var(--ease-out);
+}
+.gallery__dots button[aria-current="true"]{background:var(--ink);width:22px;border-radius:4px}
+.cases-note{margin-top:20px;font-size:12px;line-height:1.55;color:var(--muted-2);max-width:64ch}
+
+/* ============================================================
+   ЗАЯВКА
+   ============================================================ */
+.request{
+  position:relative;overflow:hidden;color:#E7EDF2;
+  background:linear-gradient(158deg,#0A141E 0%,#0B1A26 54%,#070F17 100%);
+}
+.request__glow{position:absolute;top:-200px;right:-140px;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,26,.15),transparent 62%);pointer-events:none}
+.request__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(36px,5.5vw,84px);align-items:start}
+.request .h2{color:#F3F6F9;margin-top:16px;max-width:14ch}
+.request__text{max-width:42ch;margin-top:20px;font-size:15px;line-height:1.6;color:#A2B5C4}
+.request__mail{display:inline-flex;align-items:center;gap:10px;margin-top:30px;font-size:clamp(17px,2vw,20px);font-weight:600;color:var(--orange-light);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.request__mail:hover{color:#FFD5B8}
+.request__meta{display:flex;gap:34px;margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,.11)}
+.request__meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#7C91A3}
+.request__meta dd{margin:6px 0 0;font-size:14.5px;color:#E7EDF2}
+
+.form-card{
+  padding:clamp(22px,2.6vw,34px);
+  background:var(--white);border-radius:20px;color:var(--text);
+  box-shadow:0 40px 100px -30px rgba(0,0,0,.6);
+  position:relative;
+}
+.form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;min-width:0}
+.field--full{grid-column:1/-1}
+.field__label{margin-bottom:7px;font-size:12.5px;font-weight:600;color:#2C3A46}
+.req{color:var(--orange-ink)}
+.field__input{
+  width:100%;padding:13px 14px;border:1px solid #D2DDE7;border-radius:10px;
+  background:#FAFBFC;color:var(--text);font-size:16px;line-height:1.35;
+  transition:border-color .2s,box-shadow .2s,background-color .2s;
+}
+.field__input::placeholder{color:#77899A}
+.field__input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3.5px rgba(46,125,255,.15)}
+.field__input[aria-invalid="true"]{border-color:#D9362A;background:#FFFAF9}
+.field__input[aria-invalid="true"]:focus{box-shadow:0 0 0 3.5px rgba(217,54,42,.13)}
+.field__textarea{min-height:104px;resize:vertical}
+/* ошибка раскрывается пружиной высоты, а не появляется скачком */
+.err{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s var(--ease-out)}
+.err.is-on{grid-template-rows:1fr}
+.err>p{overflow:hidden;margin:0;font-size:12.5px;line-height:1.4;color:var(--danger);opacity:0;transition:opacity .25s .05s}
+.err.is-on>p{opacity:1;padding-top:6px}
+.field__hint{margin-top:6px;font-size:12px;color:#5F7180}
+
+.check{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 10px;margin-top:18px;align-items:start}
+.check__input{
+  grid-area:1/1;appearance:none;width:18px;height:18px;margin:2px 0 0;
+  border:1.5px solid #B4C3D1;border-radius:5px;background:#fff;cursor:pointer;
+  transition:background-color .2s,border-color .2s,transform .12s var(--ease-out);
+}
+.check__input:active{transform:scale(.9)}
+.check__input:checked{
+  border-color:var(--ink);background-color:var(--ink);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E");
+  background-size:13px;background-position:center;background-repeat:no-repeat;
+}
+.check__input[aria-invalid="true"]{border-color:#D9362A}
+.check__label{grid-area:1/2;font-size:12.5px;line-height:1.45;color:#3A4854;cursor:pointer}
+.check .link{grid-area:2/2;justify-self:start;font-size:12px;font-weight:600;color:var(--orange-ink);text-decoration:underline;text-underline-offset:3px;padding:0}
+.form__submit{margin-top:20px;min-height:54px}
+.form__submit[disabled]{opacity:.7;cursor:progress;transform:none}
+.form__note{margin-top:11px;font-size:11.5px;line-height:1.5;color:#5F7180;text-align:center}
+.spinner{display:none;width:16px;height:16px;border:2px solid rgba(24,10,2,.22);border-top-color:#180801;border-radius:50%;animation:spin .7s linear infinite}
+.is-loading .btn__icon{display:none}
+.is-loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.success{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:32px;border-radius:20px;background:var(--white)}
+.success__icon{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--orange-soft);color:var(--orange-ink)}
+.success__icon svg path{stroke-dasharray:34;stroke-dashoffset:34;animation:draw .55s .12s var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success__title{margin-top:18px;font-size:23px;letter-spacing:-.015em;font-weight:600}
+.success__text{max-width:34ch;margin-top:8px;font-size:14px;line-height:1.55;color:var(--muted)}
+.success .btn{margin-top:24px}
+
+/* ============================================================
+   ФУТЕР
+   ============================================================ */
+.footer{padding:clamp(44px,5.6vw,68px) 0 26px;background:#04080C;color:#8A9EAF;font-size:14px}
+.footer__top{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;padding-bottom:30px;border-bottom:1px solid rgba(255,255,255,.09)}
+.footer__label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6B8092}
+.footer__mail{display:inline-block;margin-top:7px;font-size:clamp(17px,2vw,21px);font-weight:600;color:#F1F5F8;letter-spacing:-.01em}
+.footer__mail:hover{color:var(--orange-light)}
+.footer__up{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#8DA3B4;transition:color .2s}
+.footer__up:hover{color:#fff}
+.footer__bottom{display:flex;justify-content:space-between;gap:32px;padding-top:24px}
+.footer__disclaimer{max-width:60ch;font-size:12px;line-height:1.65;color:#7C8FA0}
+.footer__legal{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.footer__legal .link{font-size:12px;color:#7C8FA0;text-decoration:underline;text-underline-offset:3px;padding:0}
+.footer__legal .link:hover{color:#fff}
+
+/* ============================================================
+   МОБИЛЬНОЕ МЕНЮ — лист, который можно потянуть вниз и отпустить
+   ============================================================ */
+.sheet{
+  position:fixed;inset:calc(var(--subnav-h) + var(--header-h)) 0 auto;z-index:55;
+  background:rgba(8,14,21,.86);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  backdrop-filter:blur(28px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.09);
+  transform:translate3d(0,-101%,0);
+  visibility:hidden;
+  will-change:transform;
+}
+.sheet[data-open="true"]{visibility:visible}
+.sheet__inner{padding:10px var(--gutter) 26px;max-height:calc(100svh - var(--header-h));overflow-y:auto;overscroll-behavior:contain}
+.sheet__grab{display:flex;justify-content:center;padding:8px 0 14px}
+.sheet__grab i{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.sheet__list a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 2px;font-size:17px;color:#E6EDF3;
+  border-bottom:1px solid rgba(255,255,255,.075);
+}
+.sheet__list a span{font-family:var(--mono);font-size:10.5px;color:#6F8699;letter-spacing:.1em}
+.sheet .btn{width:100%;margin-top:22px;min-height:52px}
+.scrim{position:fixed;inset:0;z-index:54;background:rgba(4,8,13,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+
+/* ============================================================
+   ПОЯВЛЕНИЕ — без задержек, коротко, только смена непрозрачности
+   ============================================================ */
+.js .rise{opacity:0;transform:translate3d(0,14px,0);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+.js .rise.is-in{opacity:1;transform:none}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width:1120px){
+  .services{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
+  .steps__rail,.steps__base{display:none}
+  .steps__dot{transition:background-color .3s,color .3s,border-color .3s}
+}
+@media (max-width:1023px){
+  .nav{display:none}
+  .burger{display:block}
+  .why__layout{grid-template-columns:1fr;gap:34px}
+  .why__intro{position:static}
+  .why__note{max-width:520px}
+  .request__grid{grid-template-columns:1fr;gap:38px}
+  .section__head{grid-template-columns:1fr;gap:16px}
+  .gcase{width:min(560px,82vw)}
+}
+@media (max-width:760px){
+  .hero{min-height:auto}
+  .hero__title{max-width:14ch}
+  .hero__facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 20px;margin-top:44px}
+  .hero__actions .btn{flex:1 1 100%}
+  .services{grid-template-columns:1fr;gap:12px}
+  .card{padding:22px 20px 18px}
+  .steps{grid-template-columns:1fr;gap:0}
+  .steps__base,.steps__rail{display:block;top:20px;bottom:28px;left:20px;right:auto;width:1px;height:auto}
+  .steps__rail{transform:scaleY(var(--p,0));transform-origin:50% 0}
+  .steps__item{display:grid;grid-template-columns:41px minmax(0,1fr);gap:0 18px;padding-bottom:26px}
+  .steps__dot{grid-row:1/span 3}
+  .steps__title{margin-top:8px}
+  .steps__text{max-width:none}
+  .steps__item:last-child{padding-bottom:0}
+  .form__grid{grid-template-columns:1fr}
+  .cases-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .gcase{grid-template-columns:1fr;min-height:0}
+  .gcase__media{aspect-ratio:16/10;height:auto}
+  .gcase__body{padding:22px 22px 24px}
+  .footer__bottom{flex-direction:column;gap:18px}
+  .footer__legal{align-items:flex-start;text-align:left}
+  .logo__tag{display:none}
+  .gallery::before,.gallery::after{display:none}
+}
+@media (max-width:560px){
+  .hide-sm{display:none}
+  .show-sm{display:inline}
+}
+@media (max-width:430px){
+  :root{--header-h:66px}
+  .hero__title{font-size:clamp(30px,8.6vw,38px)}
+  .request__meta{gap:26px;flex-wrap:wrap}
+  .form-card{padding:20px 16px}
+}
+
+/* ============================================================
+   СИСТЕМНЫЕ ПРЕДПОЧТЕНИЯ
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rise{opacity:1;transform:none;transition:none}
+  .hero__img,.hero__body{transform:none !important;opacity:1 !important}
+  .btn:active{transform:none}
+  .success__icon svg path{animation:none;stroke-dashoffset:0}
+  *{scroll-behavior:auto !important}
+}
+@media (prefers-reduced-transparency:reduce){
+  .header.is-stuck{background:#05090F;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet{background:#070D14;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .btn--ghost-light{background:rgba(8,14,21,.85);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--muted:#3D4B57;--muted-2:#41505C;--line:#B9C6D1}
+  .card,.gcase{border-width:1.5px}
+  .field__input{border-color:#7E909E}
+}
+
+  /* ——— общая панель переключения прототипов ——— */
+  :root{--subnav-h:40px}
+  .pbar{position:sticky;top:0;z-index:80;height:var(--subnav-h);background:#0A121A;border-bottom:1px solid rgba(255,255,255,.08);color:#A9BAC8}
+  .pbar__in{display:flex;align-items:center;gap:16px;height:100%;padding:0 var(--gutter);max-width:1560px;margin:0 auto;min-width:0}
+  .pbar__links,.pbar__sets{display:flex;align-items:center;gap:2px;min-width:0}
+  .pbar__sets{margin-left:auto;padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+  .pbar__links a,.pbar__sets a{flex:0 0 auto;padding:5px 9px;border-radius:7px;font-size:12.5px;line-height:1.4;color:#9FB2C2;text-decoration:none;transition:background .16s,color .16s;white-space:nowrap}
+  .pbar__links a:hover,.pbar__sets a:hover{background:rgba(255,255,255,.08);color:#fff}
+  .pbar__links a[aria-current],.pbar__sets a[aria-current]{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  .pbar__sep{flex:0 0 auto;width:1px;height:14px;background:rgba(255,255,255,.16);margin:0 6px}
+  .pbar__label{flex:0 0 auto;margin-right:6px;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#6C7E8E;white-space:nowrap}
+  @media (max-width:1180px){.pbar__label{display:none}.pbar__sets{padding-left:10px}}
+  @media (max-width:760px){
+    :root{--subnav-h:72px}
+    .pbar__in{flex-wrap:wrap;align-content:center;gap:2px;padding:4px 14px}
+    .pbar__links{width:100%}
+    .pbar__sets{width:100%;margin-left:0;padding-left:0;border-left:0;overflow-x:auto;scrollbar-width:none}
+    .pbar__sets::-webkit-scrollbar{display:none}
+  }
+  @media (max-width:640px){.pbar__links a,.pbar__sets a{padding:5px 7px;font-size:12px}}
+</style>
+</head>
+<body id="top">
+<nav class="pbar" aria-label="Переключение прототипов">
+  <div class="pbar__in">
+    <div class="pbar__links">
+      <a href="index.html">Обзор</a>
+      <a href="images.html">Картинки</a>
+      <span class="pbar__sep" aria-hidden="true"></span>
+      <a href="v1-fluid.html" aria-current="page">Fluid</a>
+      <a href="v2-material.html">Material</a>
+      <a href="v3-focus.html">Focus</a>
+    </div>
+    <div class="pbar__sets" aria-label="Комплект иллюстраций">
+      <span class="pbar__label" aria-hidden="true">Набор</span>
+      <a href="v1-fluid.html?set=dusk">Сумерки</a>
+      <a href="v1-fluid.html?set=cold">Синий час</a>
+      <a href="v1-fluid.html?set=overcast">Пасмурный</a>
+      <a href="v1-fluid.html?set=blueprint">Чертёж</a>
+      <a href="v1-fluid.html?set=poster">Плакат</a>
+    </div>
+  </div>
+</nav>
+<script>
+/* подсветка текущего набора и прокрутка его в зону видимости */
+(function () {
+  var set = new URLSearchParams(location.search).get('set') || 'dusk';
+  var box = document.querySelector('.pbar__sets');
+  if (!box) return;
+  var links = box.querySelectorAll('a');
+  var active = null;
+  for (var i = 0; i < links.length; i++) {
+    if (links[i].getAttribute('href').indexOf('?set=' + set) > -1) {
+      links[i].setAttribute('aria-current', 'true');
+      active = links[i];
+    }
+  }
+  if (active && box.scrollWidth > box.clientWidth) {
+    box.scrollLeft = Math.max(0, active.offsetLeft - 10);
+  }
+})();
+</script>
+
+
+
+<a class="skip" href="#main" style="position:fixed;top:calc(var(--subnav-h) + 12px);left:12px;z-index:99;padding:10px 16px;background:#fff;color:#05090F;font-weight:600;border-radius:8px;transform:translateY(calc(-100% - var(--subnav-h) - 16px));transition:transform .2s">Перейти к содержимому</a>
+
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a class="logo" href="#top" aria-label="ООО «Стандарт» — на главную">
+      <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#FF6A1A"/>
+        <path d="M44 20.5a17.5 17.5 0 1 0 0 23" fill="none" stroke="#0B1118" stroke-width="7" stroke-linecap="round"/>
+        <rect x="47" y="26" width="6" height="12" rx="2" fill="#0B1118"/>
+      </svg>
+      <span class="logo__text">
+        <span class="logo__name">Стандарт</span>
+        <span class="logo__tag">обслуживание инфраструктуры</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a class="nav__link" href="#services">Услуги</a>
+      <a class="nav__link" href="#why">Преимущества</a>
+      <a class="nav__link" href="#process">Этапы</a>
+      <a class="nav__link" href="#cases">Объекты</a>
+      <a class="btn btn--primary btn--sm nav__cta" href="#request">Оставить заявку</a>
+    </nav>
+
+    <button class="burger" type="button" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="sheet">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="sheet" id="sheet" data-open="false" role="dialog" aria-modal="true" aria-label="Меню">
+  <div class="sheet__inner">
+    <div class="sheet__grab" id="grab" aria-hidden="true"><i></i></div>
+    <nav class="sheet__list" aria-label="Мобильная навигация">
+      <a href="#services">Услуги<span>01</span></a>
+      <a href="#why">Преимущества<span>02</span></a>
+      <a href="#process">Этапы<span>03</span></a>
+      <a href="#cases">Объекты<span>04</span></a>
+      <a href="#request">Контакты<span>05</span></a>
+    </nav>
+    <a class="btn btn--primary" href="#request">Оставить заявку</a>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title" id="hero">
+    <img class="hero__img" src="assets/img/hero-industrial.svg" width="2400" height="1200"
+         alt="Высоковольтные опоры ЛЭП, надземная эстакада и промышленные сооружения в сумерках" fetchpriority="high">
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="container hero__body">
+      <p class="hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span>ООО «Стандарт» · <span class="hide-sm">выезжаем по России</span><span class="show-sm">выезд по России</span></p>
+      <h1 class="display hero__title" id="hero-title">Обслуживание объектов гражданской инфраструктуры</h1>
+      <p class="hero__lead">Вышки электропередач, надземные переходы, трансформаторы. Работаем на действующих производствах ПФО и выезжаем по России.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#request">
+          Обсудить объект
+          <svg class="btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn--ghost-light" href="#process">Как мы работаем</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="hero__facts">
+        <li class="hero__fact"><b>География</b><span>ПФО, выезд по России</span></li>
+        <li class="hero__fact"><b>Допуски</b><span>ЛЭП, высота, трансформаторы</span></li>
+        <li class="hero__fact"><b>Бригада</b><span>Свои специалисты и техника</span></li>
+        <li class="hero__fact"><b>Наряд-допуск</b><span>Промышленная безопасность</span></li>
+      </ul>
+    </div>
+
+  </section>
+
+  <!-- УСЛУГИ -->
+  <section class="section section--paper" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section__head">
+        <div class="rise">
+          <p class="eyebrow">01 / Услуги</p>
+          <h2 class="h2" id="services-title">Обслуживание инфраструктуры на действующих объектах</h2>
+        </div>
+        <p class="lead section__lead rise">Закрываем цикл: обследование, ремонт, регламентное обслуживание. Выезд инженера и смета — до начала работ.</p>
+      </div>
+
+      <div class="services">
+        <article class="card rise">
+          <div class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.4 21 12 3l2.6 18"/><path d="M7 16.5h10M8.3 11h7.4M10 6.6h4"/><path d="M3 21h18"/>
+            </svg>
+          </div>
+          <h3 class="card__title">Обслуживание ЛЭП и вышек электропередач</h3>
+          <p class="card__text">Воздушные линии и опоры: плановые осмотры, ремонт и восстановление после повреждений.</p>
+          <ul class="card__list">
+            <li>Осмотр опор, пролётов и проводов</li>
+            <li>Замена изоляторов и линейной арматуры</li>
+            <li>Натяжение проводов, антикоррозийная защита</li>
+          </ul>
+          <div class="card__foot"><a class="card__link" href="#request" data-fill="Обслуживание ЛЭП и вышек электропередач. ">Обсудить задачу
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 8h19v4h-19z"/><path d="M2.5 12v4M21.5 12v4"/><path d="M6 21v-5M18 21v-5M2.5 21h19"/><path d="M6 8l4 4M14 8l4 4"/>
+            </svg>
+          </div>
+          <h3 class="card__title">Содержание надземных переходов</h3>
+          <p class="card__text">Технологические и пешеходные переходы: несущие конструкции, ограждения, лестницы.</p>
+          <ul class="card__list">
+            <li>Обследование металлоконструкций</li>
+            <li>Ремонт настила, ограждений и лестниц</li>
+            <li>Очистка и антикоррозийная обработка</li>
+          </ul>
+          <div class="card__foot"><a class="card__link" href="#request" data-fill="Содержание надземных переходов (эстакад). ">Обсудить задачу
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="9" width="16" height="10" rx="1.2"/><path d="M8 9V3.8M12 9V3.4M16 9V3.8"/>
+              <path d="M4 12.5H2.6M4 15.5H2.6M19.4 12.5H21M19.4 15.5H21"/><path d="M9 19v2M15 19v2"/>
+            </svg>
+          </div>
+          <h3 class="card__title">Обслуживание трансформаторного оборудования</h3>
+          <p class="card__text">Регламентные работы и ремонт трансформаторов, ошиновки и вводов на действующих подстанциях.</p>
+          <ul class="card__list">
+            <li>Осмотр и обслуживание трансформаторов</li>
+            <li>Ремонт ошиновки и вводов</li>
+            <li>Подготовка оборудования к испытаниям</li>
+          </ul>
+          <div class="card__foot"><a class="card__link" href="#request" data-fill="Обслуживание трансформаторного оборудования. ">Обсудить задачу
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+      </div>
+
+      <p class="services-note rise"><b>Стоимость — по запросу.</b> Считаем после выезда инженера: объём работ, материалы и условия допуска.</p>
+    </div>
+  </section>
+
+  <!-- ПОЧЕМУ МЫ -->
+  <section class="section why" id="why" aria-labelledby="why-title">
+    <div class="why__grid" aria-hidden="true"></div>
+    <div class="why__glow" aria-hidden="true"></div>
+    <div class="container why__layout">
+      <div class="why__intro">
+        <p class="eyebrow eyebrow--light">02 / Почему мы</p>
+        <h2 class="h2" id="why-title">Нас выбирают, когда работы нельзя остановить</h2>
+        <p class="why__note">На промышленной площадке допуски, наряды и регламенты — часть работы, а не формальность.</p>
+      </div>
+
+      <ol class="why__list" id="why-list">
+        <li class="why__item"><span class="why__num" aria-hidden="true">01</span><div><h3>Весь персонал имеет необходимые допуски</h3><p>Для работ на высоковольтных линиях и обслуживания трансформаторов. Документы предоставляем до выезда на объект.</p></div></li>
+        <li class="why__item"><span class="why__num" aria-hidden="true">02</span><div><h3>Собственная бригада и спецтехника</h3><p>Не зависим от подрядчиков второй линии: люди и техника выезжают по согласованному графику.</p></div></li>
+        <li class="why__item"><span class="why__num" aria-hidden="true">03</span><div><h3>Опыт работы на высоте и в стеснённых условиях</h3><p>Работаем там, где нет места развернуть технику и нельзя перекрывать действующее производство.</p></div></li>
+        <li class="why__item"><span class="why__num" aria-hidden="true">04</span><div><h3>Строгое соблюдение стандартов промышленной безопасности</h3><p>Наряды-допуски, инструктажи, ограждения и согласование работ со службой эксплуатации.</p></div></li>
+        <li class="why__item"><span class="why__num" aria-hidden="true">05</span><div><h3>Работаем в ПФО и не только</h3><p>От Кировской области до Оренбургской — работаем в каждом регионе округа. На дальние объекты выезжаем уже сейчас; следующий шаг — за пределами страны.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ЭТАПЫ -->
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="container">
+      <div class="section__head">
+        <div class="rise">
+          <p class="eyebrow">03 / Как мы работаем</p>
+          <h2 class="h2" id="process-title">От заявки до сдачи объекта</h2>
+        </div>
+        <p class="lead section__lead rise">Пять шагов без скрытых этапов. На каждом — понятный ответственный и согласованный объём работ.</p>
+      </div>
+
+      <ol class="steps" id="steps">
+        <span class="steps__base" aria-hidden="true"></span>
+        <span class="steps__rail" aria-hidden="true"></span>
+        <li class="steps__item"><span class="steps__dot" aria-hidden="true">01</span><h3 class="steps__title">Заявка</h3><p class="steps__text">Опишите объект и задачу: тип оборудования, объём, сроки.</p></li>
+        <li class="steps__item"><span class="steps__dot" aria-hidden="true">02</span><h3 class="steps__title">Выезд инженера</h3><p class="steps__text">Осмотр на месте, фиксация условий и объёма, требования допуска.</p></li>
+        <li class="steps__item"><span class="steps__dot" aria-hidden="true">03</span><h3 class="steps__title">Смета</h3><p class="steps__text">Расчёт по работам и материалам. Стоимость — по запросу.</p></li>
+        <li class="steps__item"><span class="steps__dot" aria-hidden="true">04</span><h3 class="steps__title">Работы</h3><p class="steps__text">Наряд-допуск, работы на объекте, контроль безопасности и сроков.</p></li>
+        <li class="steps__item"><span class="steps__dot" aria-hidden="true">05</span><h3 class="steps__title">Сдача объекта</h3><p class="steps__text">Проверка результата, исполнительная документация, закрывающие документы.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ОБЪЕКТЫ -->
+  <section class="section section--paper" id="cases" aria-labelledby="cases-title">
+    <div class="container">
+      <div class="cases-head">
+        <div class="rise">
+          <p class="eyebrow">04 / Объекты</p>
+          <h2 class="h2" id="cases-title">Типовые проекты</h2>
+        </div>
+        <div class="rise">
+          <p class="cases-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9 4 12l4 3M16 9l4 3-4 3"/></svg>
+            Потяните или листайте
+          </p>
+          <div class="cases-nav">
+            <button class="gbtn" id="gprev" type="button" aria-label="Предыдущий объект">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="gbtn" id="gnext" type="button" aria-label="Следующий объект">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery" id="gallery">
+      <div class="gallery__track" id="track">
+        <article class="gcase" tabindex="0">
+          <div class="gcase__media"><img src="assets/img/case-lpp.svg" width="1200" height="800" alt="Иллюстрация: обслуживание воздушной линии электропередачи с автовышки" loading="lazy" decoding="async"></div>
+          <div class="gcase__body">
+            <p class="gcase__tag">ЛЭП и вышки</p>
+            <h3 class="gcase__title">Обслуживание участков воздушной линии</h3>
+            <p class="gcase__text">Осмотр опор, замена изоляторов и линейной арматуры. Работы с автовышки, наряд-допуск, действующая подстанция.</p>
+            <p class="gcase__meta"><span>Работы с автовышки</span><span>Действующая подстанция</span></p>
+          </div>
+        </article>
+
+        <article class="gcase" tabindex="0">
+          <div class="gcase__media"><img src="assets/img/case-estakada.svg" width="1200" height="800" alt="Иллюстрация: обслуживание надземных переходов на промышленной площадке" loading="lazy" decoding="async"></div>
+          <div class="gcase__body">
+            <p class="gcase__tag">Эстакады</p>
+            <h3 class="gcase__title">Обслуживание надземных переходов</h3>
+            <p class="gcase__text">Обследование несущих конструкций, ремонт ограждений и лестничных маршей, антикоррозийная обработка.</p>
+            <p class="gcase__meta"><span>Металлоконструкции</span><span>Промышленная площадка</span></p>
+          </div>
+        </article>
+
+        <article class="gcase" tabindex="0">
+          <div class="gcase__media"><img src="assets/img/case-transformer.svg" width="1200" height="800" alt="Иллюстрация: обслуживание трансформаторных подстанций" loading="lazy" decoding="async"></div>
+          <div class="gcase__body">
+            <p class="gcase__tag">Трансформаторы</p>
+            <h3 class="gcase__title">Обслуживание трансформаторных подстанций</h3>
+            <p class="gcase__text">Регламентные работы, осмотр вводов и ошиновки, подготовка оборудования к испытаниям.</p>
+            <p class="gcase__meta"><span>Регламентные работы</span><span>Энергообъект</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="gallery__dots" id="gdots" role="tablist" aria-label="Объекты"></div>
+      <p class="cases-note">Иллюстративные примеры состава работ — без привязки к конкретным адресам, срокам и заказчикам.</p>
+    </div>
+  </section>
+
+  <!-- ЗАЯВКА -->
+  <section class="section request" id="request" aria-labelledby="request-title">
+    <div class="request__glow" aria-hidden="true"></div>
+    <div class="container request__grid">
+      <div>
+        <p class="eyebrow eyebrow--light">05 / Заявка</p>
+        <h2 class="h2" id="request-title">Обсудим ваш объект</h2>
+        <p class="request__text">Опишите задачу — уточним объём, условия допуска и сроки. Если нужен выезд инженера, организуем его до расчёта сметы.</p>
+        <a class="request__mail" href="mailto:info@standart-services.ru">info@standart-services.ru
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <dl class="request__meta">
+          <div><dt>География</dt><dd>ПФО, выезд по России</dd></div>
+          <div><dt>Ответ</dt><dd>В рабочее время</dd></div>
+        </dl>
+      </div>
+
+      <div class="form-card" id="formcard">
+        <form class="form" id="request-form" method="post" action="#" novalidate>
+          <input type="hidden" name="_subject" value="Заявка с сайта — ООО «Стандарт»">
+          <input type="hidden" name="intent" id="form-intent" value="">
+          <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+            <label for="hp">Не заполняйте</label><input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form__grid">
+            <div class="field">
+              <label class="field__label" for="name">Имя <span class="req" aria-hidden="true">*</span></label>
+              <input class="field__input" type="text" id="name" name="name" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby="name-err">
+              <div class="err" id="name-err"><p></p></div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+              <input class="field__input" type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-err">
+              <div class="err" id="phone-err"><p></p></div>
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
+              <input class="field__input" type="email" id="email" name="email" autocomplete="email" placeholder="name@company.ru" aria-describedby="email-err">
+              <div class="err" id="email-err"><p></p></div>
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="comment">Комментарий</label>
+              <textarea class="field__input field__textarea" id="comment" name="comment" rows="3" maxlength="1000" placeholder="Объект, объём работ, сроки" aria-describedby="comment-hint"></textarea>
+              <p class="field__hint" id="comment-hint">Необязательно. Не указывайте персональные данные третьих лиц.</p>
+            </div>
+          </div>
+
+          <div class="check">
+            <input class="check__input" type="checkbox" id="consent" name="consent" value="Да" aria-describedby="consent-err">
+            <label class="check__label" for="consent">Согласен на обработку персональных данных</label>
+            <button class="link" type="button" id="policy-open">Политика обработки</button>
+          </div>
+          <div class="err" id="consent-err"><p></p></div>
+
+          <button class="btn btn--primary btn--block form__submit" type="submit" id="submit">
+            <span class="btn__label">Отправить заявку</span>
+            <svg class="btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="form__note">Поля со звёздочкой обязательны. Заявка уходит на info@standart-services.ru.</p>
+          <div id="form-status" role="status" aria-live="polite" style="margin-top:10px;font-size:13px;line-height:1.5"></div>
+        </form>
+
+        <div class="success" id="success" tabindex="-1" hidden>
+          <div class="success__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+          </div>
+          <h3 class="success__title">Заявка отправлена</h3>
+          <p class="success__text">Спасибо. Свяжемся в рабочее время, чтобы уточнить задачу и условия выезда.</p>
+          <button class="btn btn--ghost" type="button" id="again">Отправить ещё одну</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <p class="footer__label">Почта для заявок</p>
+        <a class="footer__mail" href="mailto:info@standart-services.ru">info@standart-services.ru</a>
+      </div>
+      <a class="footer__up" href="#top">Наверх
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </a>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__disclaimer">Вся указанная на сайте информация носит справочный характер и не является публичной офертой (ст. 437 ГК РФ).</p>
+      <div class="footer__legal">
+        <button class="link" type="button" id="policy-open-2">Политика обработки персональных данных</button>
+        <p style="margin:0;font-size:12px;color:#5D7285">© <span id="year">2026</span></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<dialog id="policy" aria-labelledby="policy-title" style="width:min(680px,calc(100% - 28px));max-height:82svh;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0C141C;box-shadow:0 40px 100px rgba(0,0,0,.45)">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 16px;border-bottom:1px solid #E1E7ED">
+    <h2 id="policy-title" style="font-size:19px;line-height:1.3;font-weight:600">Политика обработки персональных данных</h2>
+    <button type="button" id="policy-close" aria-label="Закрыть" style="display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;border:1px solid #E1E7ED;border-radius:10px;background:#F4F6F9">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div style="padding:6px 24px 26px;overflow:auto;font-size:14px;line-height:1.65;color:#37454F">
+    <p style="margin-top:14px"><strong>1. Общие положения.</strong> Политика описывает порядок обработки персональных данных, которые пользователь передаёт через форму заявки. Оператор — ООО «Стандарт».</p>
+    <p style="margin-top:14px"><strong>2. Какие данные обрабатываются.</strong> Имя, телефон, адрес электронной почты и комментарий, указанные в форме.</p>
+    <p style="margin-top:14px"><strong>3. Цель обработки.</strong> Рассмотрение заявки, обратная связь, уточнение объёма и условий работ, подготовка предложения.</p>
+    <p style="margin-top:14px"><strong>4. Правовое основание.</strong> Согласие пользователя, подтверждённое перед отправкой формы.</p>
+    <p style="margin-top:14px"><strong>5. Передача данных.</strong> Данные передаются сервису доставки заявок на электронную почту и не используются для рассылок без отдельного согласия.</p>
+    <p style="margin-top:14px"><strong>6. Срок хранения и отзыв согласия.</strong> Данные хранятся до достижения цели обработки или отзыва согласия. Отозвать согласие можно письмом на info@standart-services.ru.</p>
+    <p style="margin-top:14px"><strong>7. Файлы cookie.</strong> Сайт не использует аналитические и рекламные cookie.</p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ---------------------------------------------------------
+   Пружина: Apple-параметры — коэффициент демпфирования + отклик
+   --------------------------------------------------------- */
+const SPRING = { soft:{z:1, t:.42}, snappy:{z:1, t:.32}, momentum:{z:.82, t:.42} };
+function springTo(from, to, velocity, preset, onUpdate, onDone) {
+  const { z, t } = SPRING[preset] || SPRING.soft;
+  if (reduceMotion) { onUpdate(to); onDone && onDone(); return () => {}; }
+  const w0 = (2 * Math.PI) / t;
+  const k = w0 * w0;
+  const c = 2 * z * w0;
+  let x = from, v = velocity || 0, raf = 0, last = 0, stopped = false;
+  const step = (now) => {
+    if (stopped) return;
+    if (!last) last = now;
+    let dt = Math.min((now - last) / 1000, 0.064);
+    last = now;
+    const h = 1 / 240;
+    while (dt > 0) {
+      const s = Math.min(h, dt);
+      const a = -k * (x - to) - c * v;
+      v += a * s;
+      x += v * s;
+      dt -= s;
+    }
+    if (Math.abs(v) < 0.6 && Math.abs(x - to) < 0.35) { x = to; onUpdate(x); onDone && onDone(); return; }
+    onUpdate(x);
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+// проекция импульса: куда предмет приедет, если отпустить сейчас
+const project = (v, d = 0.998) => (v / 1000) * d / (1 - d);
+// упругое сопротивление у границы
+const rubberband = (over, dim, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
+
+/* ---------------------------------------------------------
+   Общий цикл кадров: один rAF на все скролл-эффекты
+   --------------------------------------------------------- */
+const scrollJobs = [];
+let ticking = false;
+function onScroll(job) { scrollJobs.push(job); }
+function runScroll() {
+  ticking = false;
+  const y = scrollY, vh = innerHeight;
+  for (const job of scrollJobs) job(y, vh);
+}
+function requestScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(runScroll);
+}
+addEventListener('scroll', requestScroll, { passive: true });
+addEventListener('resize', requestScroll, { passive: true });
+requestScroll();
+
+/* ---------------------------------------------------------
+   HERO — изображение и текст уезжают с разной скоростью
+   --------------------------------------------------------- */
+const hero = $('#hero');
+if (hero) {
+  onScroll((y, vh) => {
+    const p = clamp(y / (vh * 0.85), 0, 1);
+    hero.style.setProperty('--p', p.toFixed(4));
+  });
+}
+
+/* ---------------------------------------------------------
+   Шапка: материал включается на скролле + скроллспай
+   --------------------------------------------------------- */
+const header = $('#header');
+onScroll((y) => header.classList.toggle('is-stuck', y > 12));
+
+const navLinks = $$('.nav__link');
+const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if ('IntersectionObserver' in window && sections.length) {
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.removeAttribute('aria-current'));
+      const link = navLinks.find(a => a.getAttribute('href') === '#' + e.target.id);
+      if (link) link.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+  sections.forEach(s => spy.observe(s));
+}
+
+/* ---------------------------------------------------------
+   Появление блоков
+   --------------------------------------------------------- */
+const riseEls = $$('.rise');
+if (!('IntersectionObserver' in window) || reduceMotion) {
+  riseEls.forEach(el => el.classList.add('is-in'));
+} else {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+  riseEls.forEach(el => io.observe(el));
+}
+
+/* ---------------------------------------------------------
+   Карточки услуг: световое пятно следует за курсором 1:1
+   --------------------------------------------------------- */
+$$('.card').forEach(card => {
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+});
+
+/* ---------------------------------------------------------
+   Почему мы: пункты загораются по мере прохода
+   --------------------------------------------------------- */
+const whyItems = $$('.why__item');
+if (whyItems.length) {
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    whyItems.forEach(i => i.classList.add('is-on'));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        // если раздел проскочили якорем — пункт уже выше экрана, но не должен остаться приглушённым
+        if (e.isIntersecting || e.boundingClientRect.bottom < 0) e.target.classList.add('is-on');
+      });
+    }, { rootMargin: '-20% 0px -30% 0px', threshold: 0.25 });
+    whyItems.forEach(i => io.observe(i));
+  }
+}
+
+/* ---------------------------------------------------------
+   Этапы: линия заполняется прогрессом скролла
+   --------------------------------------------------------- */
+const stepsEl = $('#steps');
+const stepItems = $$('.steps__item');
+if (stepsEl && stepItems.length) {
+  let shown = -1;
+  onScroll((y, vh) => {
+    const r = stepsEl.getBoundingClientRect();
+    const startY = vh * 0.82, endY = vh * 0.42;
+    const total = (startY - endY) + r.height;
+    const p = clamp((startY - r.top) / total, 0, 1);
+    if (Math.abs(p - shown) < 0.002) return;
+    shown = p;
+    stepsEl.style.setProperty('--p', p.toFixed(4));
+    const n = stepItems.length;
+    stepItems.forEach((it, i) => it.classList.toggle('is-on', p >= i / (n - 1) - 0.03));
+  });
+}
+
+/* ---------------------------------------------------------
+   ГАЛЕРЕЯ: перетаскивание 1:1, инерция, магнитная остановка
+   --------------------------------------------------------- */
+const gallery = $('#gallery');
+const track = $('#track');
+const dotsWrap = $('#gdots');
+const prevBtn = $('#gprev');
+const nextBtn = $('#gnext');
+
+if (gallery && track) {
+  const cards = Array.from(track.children);
+  let x = 0, minX = 0, snaps = [], index = 0, gutter = 0;
+  let drag = null, cancelSpring = null, wheelTimer = 0;
+
+  const measure = () => {
+    gutter = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    const viewport = gallery.clientWidth;
+    minX = Math.min(0, viewport - track.scrollWidth);
+    snaps = cards.map(c => clamp(-(c.offsetLeft - gutter), minX, 0));
+    x = clamp(x, minX, 0);
+    apply(x, false);
+    setActive();
+  };
+
+  const apply = (val, animate) => {
+    x = val;
+    track.style.transform = `translate3d(${val.toFixed(2)}px,0,0)`;
+  };
+
+  const nearest = (pos) => {
+    let best = 0, bd = Infinity;
+    snaps.forEach((s, i) => { const d = Math.abs(s - pos); if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+
+  const setActive = () => {
+    index = nearest(x);
+    dotsWrap.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === index ? 'true' : 'false'));
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === snaps.length - 1;
+  };
+
+  const settle = (target, velocity) => {
+    cancelSpring && cancelSpring();
+    setActive();
+    cancelSpring = springTo(x, target, velocity, 'momentum', (v) => apply(v), () => { setActive(); });
+  };
+
+  // точки-индикаторы
+  cards.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Объект ' + (i + 1));
+    b.addEventListener('click', () => { cancelSpring && cancelSpring(); settle(snaps[i], 0); });
+    dotsWrap.appendChild(b);
+  });
+
+  // перетаскивание
+  gallery.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    cancelSpring && cancelSpring();
+    drag = {
+      id: e.pointerId, startX: e.clientX, startOffset: x,
+      history: [{ x: e.clientX, t: performance.now() }]
+    };
+    try { gallery.setPointerCapture(e.pointerId); } catch (err) {}
+    gallery.classList.add('is-dragging');
+  });
+
+  gallery.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.startX;
+    let next = drag.startOffset + dx;
+
+    // за границами — упругое сопротивление, а не стоп
+    if (next > 0) next = rubberband(next, gallery.clientWidth);
+    else if (next < minX) next = minX + rubberband(next - minX, gallery.clientWidth);
+
+    apply(next, true);
+    drag.history.push({ x: e.clientX, t: performance.now() });
+    if (drag.history.length > 6) drag.history.shift();
+  });
+
+  const endDrag = (e) => {
+    if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    const h = drag.history;
+    let v = 0;
+    if (h.length > 1) {
+      const a = h[0], b = h[h.length - 1];
+      const dt = (b.t - a.t) / 1000;
+      if (dt > 0.008) v = (b.x - a.x) / dt;
+    }
+    const moved = Math.abs((e.clientX ?? drag.startX) - drag.startX);
+    gallery.classList.remove('is-dragging');
+    const startIndex = index;
+    drag = null;
+
+    // проецируем, куда приедет жест, и берём ближайшую точку
+    const projected = x + project(v);
+    const targetIndex = nearest(projected);
+    const target = snaps[targetIndex];
+
+    if (moved < 6 && Math.abs(v) < 60) { settle(snaps[startIndex], 0); return; }
+    settle(target, v);
+  };
+  gallery.addEventListener('pointerup', endDrag);
+  gallery.addEventListener('pointercancel', endDrag);
+
+  // колесо: горизонтальное и трекпад
+  gallery.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    cancelSpring && cancelSpring();
+    x = clamp(x - e.deltaX, minX, 0);
+    apply(x);
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => settle(snaps[nearest(x)], 0), 90);
+  }, { passive: false });
+
+  // кнопки и клавиатура
+  const go = (dir) => {
+    cancelSpring && cancelSpring();
+    const i = clamp(nearest(x) + dir, 0, snaps.length - 1);
+    settle(snaps[i], -dir * 900);
+  };
+  prevBtn.addEventListener('click', () => go(-1));
+  nextBtn.addEventListener('click', () => go(1));
+  gallery.setAttribute('tabindex', '0');
+  gallery.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+
+  addEventListener('resize', () => { measure(); }, { passive: true });
+  // изображения с lazy-загрузкой меняют ширину — пересчитываем позже
+  addEventListener('load', () => measure());
+  new ResizeObserver(() => measure()).observe(track);
+  measure();
+  setActive();
+}
+
+/* ---------------------------------------------------------
+   Мобильное меню: лист с перетаскиванием вниз
+   --------------------------------------------------------- */
+const burger = $('#burger'), sheet = $('#sheet'), scrim = $('#scrim'), grab = $('#grab');
+let sheetOpen = false, sheetCancel = null;
+
+function setSheet(open, animate = true) {
+  sheetOpen = open;
+  burger.setAttribute('aria-expanded', String(open));
+  burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  sheet.setAttribute('data-open', String(open));
+  scrim.hidden = false;
+  document.body.style.overflow = open ? 'hidden' : '';
+
+  const h = sheet.offsetHeight || 400;
+  sheetCancel && sheetCancel();
+  if (!animate || reduceMotion) {
+    sheet.style.transform = open ? 'translate3d(0,0,0)' : `translate3d(0,-${h + 40}px,0)`;
+    scrim.style.opacity = open ? '1' : '0';
+    if (!open) sheet.setAttribute('data-open', 'false');
+    return;
+  }
+  if (open) sheet.style.transform = `translate3d(0,-${h + 40}px,0)`;
+  scrim.style.opacity = open ? '1' : '0';
+  const from = open ? -(h + 40) : 0;
+  const to = open ? 0 : -(h + 40);
+  sheetCancel = springTo(from, to, 0, 'momentum', (v) => {
+    sheet.style.transform = `translate3d(0,${v.toFixed(1)}px,0)`;
+  }, () => {
+    if (!open) { sheet.setAttribute('data-open', 'false'); scrim.hidden = true; }
+  });
+}
+
+burger.addEventListener('click', () => setSheet(!sheetOpen));
+scrim.addEventListener('click', () => setSheet(false));
+sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setSheet(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) { setSheet(false); burger.focus(); } });
+
+// тянуть лист вниз, чтобы закрыть
+let sdrag = null;
+const onGrabStart = (e) => {
+  if (!sheetOpen) return;
+  sheetCancel && sheetCancel();
+  sdrag = { id: e.pointerId, y0: e.clientY, base: 0 };
+  try { sheet.setPointerCapture(e.pointerId); } catch (err) {}
+};
+const onGrabMove = (e) => {
+  if (!sdrag || e.pointerId !== sdrag.id) return;
+  let dy = e.clientY - sdrag.y0;
+  if (dy < 0) dy = rubberband(dy, 300); // вверх сопротивляется
+  sheet.style.transform = `translate3d(0,${dy}px,0)`;
+  scrim.style.opacity = String(clamp(1 - dy / 260, 0, 1));
+};
+const onGrabEnd = (e) => {
+  if (!sdrag || e.pointerId !== sdrag.id) return;
+  const dy = e.clientY - sdrag.y0;
+  sdrag = null;
+  if (dy > 90 || dy > 40) { setSheet(false); }
+  else {
+    sheetCancel = springTo(dy, 0, 0, 'snappy', (v) => { sheet.style.transform = `translate3d(0,${v}px,0)`; });
+    scrim.style.opacity = '1';
+  }
+};
+[grab, sheet].forEach(el => {
+  el.addEventListener('pointerdown', onGrabStart);
+  el.addEventListener('pointermove', onGrabMove);
+  el.addEventListener('pointerup', onGrabEnd);
+  el.addEventListener('pointercancel', onGrabEnd);
+});
+// внутри листа тянуть можно только с верхней части
+sheet.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.sheet__inner') && !e.target.closest('.sheet__grab')) {
+    // разрешаем свайп только когда содержимое прокручено вверх
+    if (sheet.querySelector('.sheet__inner').scrollTop > 0) sdrag = null;
+  }
+});
+
+/* ---------------------------------------------------------
+   Диалог политики
+   --------------------------------------------------------- */
+const policy = $('#policy');
+const openPolicy = () => { if (!policy.open) policy.showModal(); };
+$('#policy-open').addEventListener('click', openPolicy);
+$('#policy-open-2').addEventListener('click', openPolicy);
+$('#policy-close').addEventListener('click', () => policy.close());
+policy.addEventListener('click', (e) => { if (e.target === policy) policy.close(); });
+
+/* ---------------------------------------------------------
+   Форма
+   --------------------------------------------------------- */
+const form = $('#request-form');
+const submit = $('#submit');
+const statusEl = $('#form-status');
+const successEl = $('#success');
+const intentInput = $('#form-intent');
+const comment = $('#comment');
+const card = $('#formcard');
+
+const fields = {
+  name: { el: $('#name'), err: $('#name-err'), test: v => v.trim().length >= 2 ? '' : 'Укажите имя — минимум 2 символа.' },
+  phone: { el: $('#phone'), err: $('#phone-err'), test: v => { const d = v.replace(/\D/g,''); return (d.length === 10 || d.length === 11) ? '' : 'Введите номер: 10–11 цифр.'; } },
+  email: { el: $('#email'), err: $('#email-err'), test: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Проверьте адрес почты.' },
+  consent: { el: $('#consent'), err: $('#consent-err'), test: (_, el) => el.checked ? '' : 'Подтвердите согласие на обработку данных.' }
+};
+
+function validate(key, show) {
+  const f = fields[key];
+  if (!f || !f.el) return true;
+  const msg = f.test(f.el.value, f.el);
+  const p = f.err.querySelector('p');
+  if (msg) {
+    p.textContent = msg;
+    f.err.classList.add('is-on');
+    f.el.setAttribute('aria-invalid', 'true');
+  } else {
+    f.err.classList.remove('is-on');
+    f.el.removeAttribute('aria-invalid');
+  }
+  if (!show && !msg) return true;
+  return !msg;
+}
+
+Object.entries(fields).forEach(([key, f]) => {
+  if (!f.el) return;
+  const ev = f.el.type === 'checkbox' ? 'change' : 'input';
+  // проверяем на вводе, но ошибку показываем только после первого касания
+  f.el.addEventListener(ev, () => {
+    if (f.touched) validate(key, true);
+    else if (f.el.getAttribute('aria-invalid') === 'true') validate(key, true);
+  });
+  f.el.addEventListener('blur', () => { f.touched = true; validate(key, true); });
+});
+
+function validateAll() {
+  let first = null;
+  Object.entries(fields).forEach(([key, f]) => {
+    f.touched = true;
+    if (!validate(key, true) && !first) first = f.el;
+  });
+  if (first) {
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  return !first;
+}
+
+// маска телефона с сохранением каретки
+const phoneEl = $('#phone');
+phoneEl.addEventListener('input', () => {
+  const input = phoneEl;
+  const digitsBefore = input.value.slice(0, input.selectionStart).replace(/\D/g,'').length;
+  let d = input.value.replace(/\D/g,'');
+  if (!d) { input.value = ''; return; }
+  if (d[0] === '8') d = '7' + d.slice(1);
+  if (d[0] !== '7') d = '7' + d;
+  d = d.slice(0, 11);
+  let out = '+7';
+  if (d.length > 1) out += ' (' + d.slice(1,4);
+  if (d.length >= 4) out += ')';
+  if (d.length > 4) out += ' ' + d.slice(4,7);
+  if (d.length > 7) out += '-' + d.slice(7,9);
+  if (d.length > 9) out += '-' + d.slice(9,11);
+  input.value = out;
+  let pos = 0, seen = 0;
+  while (pos < out.length && seen < digitsBefore) { if (/\d/.test(out[pos])) seen++; pos++; }
+  try { input.setSelectionRange(pos, pos); } catch (err) {}
+});
+
+// префилл из карточек
+$$('[data-fill]').forEach(a => {
+  a.addEventListener('click', () => {
+    if (!comment) return;
+    const cur = comment.value.trim();
+    if (!cur || comment.dataset.autofilled === '1') {
+      comment.value = a.getAttribute('data-fill') || '';
+      comment.dataset.autofilled = '1';
+      if (intentInput) intentInput.value = 'Заявка по услуге';
+    }
+  });
+});
+comment.addEventListener('input', () => { delete comment.dataset.autofilled; });
+
+let sending = false;
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (sending) return;
+  if ($('#hp').value) { showSuccess(); return; }
+  if (!validateAll()) return;
+
+  sending = true;
+  submit.disabled = true;
+  submit.classList.add('is-loading');
+  submit.querySelector('.btn__label').textContent = 'Отправляем…';
+  statusEl.textContent = 'Отправляем заявку…';
+  statusEl.style.color = '#41505D';
+
+  // Прототип: эндпоинт не подключён — сообщаем честно, как и в оригинале
+  setTimeout(() => {
+    sending = false;
+    submit.disabled = false;
+    submit.classList.remove('is-loading');
+    submit.querySelector('.btn__label').textContent = 'Отправить заявку';
+    statusEl.textContent = '';
+    showSuccess();
+  }, 700);
+});
+
+function showSuccess() {
+  statusEl.textContent = '';
+  const h = card.offsetHeight;
+  form.hidden = true;
+  successEl.hidden = false;
+  card.style.minHeight = h + 'px';
+  successEl.animate(
+    [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }],
+    { duration: reduceMotion ? 1 : 420, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }
+  );
+  successEl.focus?.();
+}
+
+$('#again').addEventListener('click', () => {
+  successEl.hidden = true;
+  form.hidden = false;
+  form.reset();
+  card.style.minHeight = '';
+  Object.values(fields).forEach(f => {
+    f.touched = false;
+    f.err.classList.remove('is-on');
+    f.el?.removeAttribute('aria-invalid');
+  });
+  if (intentInput) intentInput.value = '';
+  delete comment.dataset.autofilled;
+  $('#name').focus();
+});
+
+$('#year').textContent = new Date().getFullYear();
+})();
+</script>
+
+<script>
+/* Подмена комплекта иллюстраций: ?set=dusk|cold|overcast|blueprint|poster */
+(function () {
+  var s = new URLSearchParams(location.search).get('set');
+  if (!s || !/^[a-z]+$/.test(s)) return;
+  var base = 'assets/img/sets/' + s + '/';
+  document.querySelectorAll('img[src^="assets/img/"]').forEach(function (img) {
+    img.src = base + img.getAttribute('src').split('/').pop();
+  });
+})();
+</script>
+</body>
+</html>
